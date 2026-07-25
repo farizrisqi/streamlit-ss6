@@ -43,7 +43,12 @@ def save(download, label: str) -> None:
 def download_all(playwright: Playwright) -> None:
     headless = os.environ.get('CI', '').lower() == 'true'
     print(f'Membuka browser Chromium (headless={headless})...')
-    browser = playwright.chromium.launch(headless=headless)
+    # Flag wajib di container (Streamlit Cloud): tanpa ini Chromium sering mati
+    # saat navigasi -> "Target page/browser has been closed".
+    browser = playwright.chromium.launch(
+        headless=headless,
+        args=['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+    )
     context = browser.new_context(ignore_https_errors=True)
     page = context.new_page()
     page.goto("https://ppa-dmp.net/auth")

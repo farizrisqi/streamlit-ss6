@@ -152,7 +152,12 @@ def download_sap(playwright: Playwright) -> tuple:
 
     headless = os.environ.get('CI', '').lower() == 'true'
     print(f'Membuka browser Chromium (headless={headless})...')
-    browser = playwright.chromium.launch(headless=headless)
+    # Flag wajib di container (Streamlit Cloud): tanpa ini Chromium sering mati
+    # saat navigasi -> "Target page/browser has been closed".
+    browser = playwright.chromium.launch(
+        headless=headless,
+        args=['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+    )
     context = browser.new_context(ignore_https_errors=True)
     context.set_default_timeout(120_000)
     context.set_default_navigation_timeout(120_000)

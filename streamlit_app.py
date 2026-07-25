@@ -169,25 +169,15 @@ st.write("")
 with st.container(border=True):
     st.markdown('<div class="step-title"><span class="step-ico">📊</span> Achievement SAP (mingguan)</div>',
                 unsafe_allow_html=True)
-    st.caption("Menarik capaian SAP tiap personel untuk satu minggu, lalu memperbarui dashboard.")
-
-    wk = st.number_input(
-        "Minggu ke berapa?",
-        min_value=0, max_value=53, value=0, step=1,
-        help="Biarkan 0 untuk mengambil minggu yang sedang berjalan (paling sering dipakai). "
-             "Isi nomor minggu tertentu (misalnya 30) hanya kalau ingin menarik ulang minggu itu.",
-    )
-    st.caption("Isi **0** = otomatis ambil minggu berjalan (disarankan).")
+    st.caption("Menarik capaian SAP tiap personel untuk **minggu yang sedang berjalan**, "
+               "lalu memperbarui dashboard.")
 
     if st.button("🔄 Update Data SAP Sekarang", type="primary",
                  use_container_width=True, disabled=not sap_siap):
-        info = "minggu berjalan" if wk == 0 else f"Minggu {int(wk)}"
-        extra = {} if wk == 0 else {"ETL_SAP_WEEK": int(wk)}
         jalankan(
-            f"Mengambil Achievement SAP ({info})",
-            [(f"📥 Mengambil & menyimpan data SAP ({info})…", "etl/etl_weeklysap_supabase.py")],
-            f"Achievement SAP ({info}) sudah diperbarui.",
-            extra,
+            "Mengambil Achievement SAP (minggu berjalan)",
+            [("📥 Mengambil & menyimpan data SAP (minggu berjalan)…", "etl/etl_weeklysap_supabase.py")],
+            "Achievement SAP (minggu berjalan) sudah diperbarui.",
         )
     if not sap_siap:
         st.caption("⚠️ Belum bisa dijalankan — pengaturan belum lengkap (lihat Status sistem di atas).")
