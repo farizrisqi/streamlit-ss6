@@ -152,12 +152,13 @@ def download_sap(playwright: Playwright) -> tuple:
 
     headless = os.environ.get('CI', '').lower() == 'true'
     print(f'Membuka browser Chromium (headless={headless})...')
-    # Flag wajib di container (Streamlit Cloud): tanpa ini Chromium sering mati
-    # saat navigasi -> "Target page/browser has been closed".
-    browser = playwright.chromium.launch(
-        headless=headless,
-        args=['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
-    )
+    # Flag hemat memori untuk container RAM kecil (Streamlit Cloud ~1GB): tanpa ini
+    # Chromium di-kill saat navigasi -> "Target page/browser has been closed".
+    browser = playwright.chromium.launch(headless=headless, chromium_sandbox=False, args=[
+        '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
+        '--disable-gpu', '--single-process', '--no-zygote',
+        '--disable-extensions', '--disable-background-networking',
+    ])
     context = browser.new_context(ignore_https_errors=True)
     context.set_default_timeout(120_000)
     context.set_default_navigation_timeout(120_000)
@@ -165,7 +166,7 @@ def download_sap(playwright: Playwright) -> tuple:
 
     try:
         print('Login ke ppa-dmp.net...')
-        page.goto("https://ppa-dmp.net/auth")
+        page.goto("https://ppa-dmp.net/auth", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
         page.get_by_text("NRP").click()
         page.get_by_role("textbox", name="NRP").fill(os.environ['NRP'])

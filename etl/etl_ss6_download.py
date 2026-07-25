@@ -43,15 +43,16 @@ def save(download, label: str) -> None:
 def download_all(playwright: Playwright) -> None:
     headless = os.environ.get('CI', '').lower() == 'true'
     print(f'Membuka browser Chromium (headless={headless})...')
-    # Flag wajib di container (Streamlit Cloud): tanpa ini Chromium sering mati
-    # saat navigasi -> "Target page/browser has been closed".
-    browser = playwright.chromium.launch(
-        headless=headless,
-        args=['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
-    )
+    # Flag hemat memori untuk container RAM kecil (Streamlit Cloud ~1GB): tanpa ini
+    # Chromium di-kill saat navigasi -> "Target page/browser has been closed".
+    browser = playwright.chromium.launch(headless=headless, chromium_sandbox=False, args=[
+        '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
+        '--disable-gpu', '--single-process', '--no-zygote',
+        '--disable-extensions', '--disable-background-networking',
+    ])
     context = browser.new_context(ignore_https_errors=True)
     page = context.new_page()
-    page.goto("https://ppa-dmp.net/auth")
+    page.goto("https://ppa-dmp.net/auth", wait_until="domcontentloaded")
     page.wait_for_timeout(3000)
     NRP=os.getenv("NRP")
     PASSWORD=os.getenv("PASSWORD")
