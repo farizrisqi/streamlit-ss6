@@ -188,34 +188,21 @@ def jalankan(judul, inputs, sukses_msg):
             st.code(str(e))
 
 
-# ── Bagian 1: Weekly ─────────────────────────────────────────────────────────
+# ── Satu tombol: update semua data SS6 sekaligus ─────────────────────────────
 with st.container(border=True):
-    st.markdown('<div class="step-title"><span class="step-ico">📋</span> Weekly — KTA / TTA / Inspeksi</div>',
+    st.markdown('<div class="step-title"><span class="step-ico">🔄</span> Update Semua Data SS6</div>',
                 unsafe_allow_html=True)
-    st.caption("Menarik temuan terbaru dari website, lalu memperbarui dashboard. Data lama tetap aman.")
-    if st.button("🔄 Update Data Weekly Sekarang", type="primary",
+    st.caption("Menarik data terbaru dari website lalu memperbarui dashboard, mencakup: "
+               "**KTA / TTA / Inspeksi** dan **Achievement SAP** (minggu berjalan). "
+               "Data lama tetap aman.")
+    if st.button("🔄 Update Data Sekarang", type="primary",
                  use_container_width=True, disabled=not siap):
         jalankan(
-            "Memicu update Weekly",
-            {"skip_diza": "true", "skip_sap": "true"},   # hanya SS6
-            "Data Weekly (KTA/TTA/Inspeksi) sudah diperbarui.",
+            "Memicu update semua data SS6",
+            {"skip_diza": "true"},   # jalankan SS6 (KTA/TTA/Inspeksi) + SAP; DIZA di app lain
+            "Semua data SS6 (KTA/TTA/Inspeksi & Achievement SAP) sudah diperbarui.",
         )
-
-st.write("")
-
-# ── Bagian 2: Achievement SAP ────────────────────────────────────────────────
-with st.container(border=True):
-    st.markdown('<div class="step-title"><span class="step-ico">📊</span> Achievement SAP (mingguan)</div>',
-                unsafe_allow_html=True)
-    st.caption("Menarik capaian SAP tiap personel untuk **minggu yang sedang berjalan**, "
-               "lalu memperbarui dashboard.")
-    if st.button("🔄 Update Data SAP Sekarang", type="primary",
-                 use_container_width=True, disabled=not siap):
-        jalankan(
-            "Memicu update Achievement SAP",
-            {"skip_ss6": "true", "skip_diza": "true"},   # hanya SAP
-            "Achievement SAP (minggu berjalan) sudah diperbarui.",
-        )
+    st.caption("⏱️ Prosesnya berjalan di server (±3–6 menit). Kamu boleh menutup halaman ini.")
 
 if not siap:
     st.caption("⚠️ Tombol nonaktif karena token akses belum diatur (lihat Status sistem di atas).")
